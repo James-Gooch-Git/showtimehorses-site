@@ -20,7 +20,7 @@
 <script>document.documentElement.classList.add('js-reveal');</script>
 <style>
   :root {
-    /* App brand palette (mobile/constants/colors.ts) */
+    /* Showtime brand palette (mobile/constants/colors.ts) */
     --teal-hi: #00857C;
     --teal-mid: #006A63;
     --teal-dark: #004D48;
@@ -30,18 +30,25 @@
     --bg: #F5F4F0;
     --surface: #FFFFFF;
     --border: #E8E6E0;
+    --hairline: rgba(14, 20, 20, 0.06);
     --ink: #0E1414;
     --ink-soft: #3A4244;
     --dim: #5C6366;
     --faint: #697073;
-    --green-fg: #0F7A52; --green-bg: #E1F5EE;
-    --amber-fg: #8A5200; --amber-bg: #FFF3D6;
+    --green-fg: #0F7A52;
+    --green-bg: #E1F5EE;
+    --amber-fg: #8A5200;
+    --amber-bg: #FFF3D6;
     --grad: linear-gradient(140deg, #00857C 0%, #006A63 48%, #004D48 100%);
+    --grad-deep: linear-gradient(145deg, #003D39 0%, #002926 100%);
     --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
     --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --shadow-lg: 0 24px 60px -16px rgba(0, 51, 47, 0.45);
-    --shadow-sm: 0 2px 10px rgba(14, 20, 20, 0.06);
+    --shadow-sm: 0 2px 12px rgba(14, 20, 20, 0.05);
+    --shadow-md: 0 18px 44px -20px rgba(14, 20, 20, 0.14);
+    --shadow-hero: 0 32px 80px -20px rgba(0, 18, 16, 0.65);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   }
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
@@ -51,23 +58,24 @@
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2 { font-family: var(--serif); line-height: 1.15; letter-spacing: -0.01em; }
+  h1, h2 { font-family: var(--serif); line-height: 1.12; letter-spacing: -0.015em; }
   a { color: var(--teal-mid); }
-  header[id], section[id], footer[id] { scroll-margin-top: 80px; }
+  header[id], section[id], footer[id] { scroll-margin-top: 96px; }
   main:focus { outline: none; }
-  .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
 
   /* ---------- Skip link & focus rings ---------- */
   .skip-link {
-    position: fixed; top: -100px; left: 16px; z-index: 100;
+    position: fixed; top: -100px; left: 16px; z-index: 120;
     background: var(--accent); color: var(--teal-deeper);
-    padding: 12px 18px; border-radius: 0 0 10px 10px;
+    padding: 12px 18px; border-radius: 0 0 12px 12px;
     font-size: 14.5px; font-weight: 700; text-decoration: none;
     box-shadow: 0 8px 24px rgba(0, 51, 47, 0.35);
     transition: top 0.15s ease;
   }
   .skip-link:focus,
   .skip-link:focus-visible { top: 0; }
+
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
@@ -77,162 +85,282 @@
     outline: 2px solid var(--teal-mid);
     outline-offset: 3px;
   }
-  nav a:focus-visible,
-  nav button:focus-visible,
+  .site-nav:not(.is-scrolled) a:focus-visible,
+  .site-nav:not(.is-scrolled) button:focus-visible,
   .hero a:focus-visible,
+  .how-panel a:focus-visible,
   .download-card a:focus-visible,
   footer a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
   }
 
-  /* ---------- Nav ---------- */
-  nav {
-    position: sticky; top: 0; z-index: 50;
-    background: rgba(0, 61, 56, 0.92);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(255,255,255,0.10);
+  /* ---------- Floating Pill Dock Nav ---------- */
+  .site-nav {
+    position: fixed; top: 14px; left: 0; right: 0; z-index: 50;
+    padding: 0 20px; pointer-events: none;
   }
-  .nav-inner {
-    max-width: 1120px; margin: 0 auto; padding: 8px 24px;
+  .nav-shell { max-width: 1140px; margin: 0 auto; position: relative; }
+  .nav-dock {
+    pointer-events: auto;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 8px 12px 8px 22px;
+    border-radius: 999px;
+    background: rgba(6, 26, 24, 0.48);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 12px 32px -12px rgba(0, 18, 16, 0.38);
+    transition: background 0.28s var(--ease-out), border-color 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out);
   }
-  .brand { display: inline-flex; align-items: center; gap: 11px; min-height: 44px; text-decoration: none; flex-shrink: 0; }
-  .brand img { width: 34px; height: 34px; border-radius: 8px; display: block; }
-  .brand span {
-    font-family: var(--serif); font-size: 21px; font-weight: 700;
-    color: #fff; letter-spacing: 0.2px;
+  .nav-dock.scrolled {
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(14, 20, 20, 0.08);
+    box-shadow: 0 12px 36px -12px rgba(14, 20, 20, 0.14);
   }
-  .nav-links { display: flex; gap: 24px; align-items: center; }
+  .brand {
+    display: inline-flex; align-items: center; min-height: 44px;
+    text-decoration: none; flex-shrink: 0; border-radius: 8px;
+  }
+  .brand-mark {
+    position: relative; display: inline-flex; align-items: center;
+    height: 38px;
+  }
+  .brand-logo {
+    height: 38px; width: auto; display: block;
+    transition: opacity 0.25s var(--ease-out);
+  }
+  .brand-logo-teal {
+    position: absolute; top: 0; left: 0; opacity: 0;
+  }
+  .nav-dock.scrolled .brand-logo-white { opacity: 0; }
+  .nav-dock.scrolled .brand-logo-teal { opacity: 1; }
+
+  .nav-links { display: flex; align-items: center; gap: 4px; }
   .nav-links a,
   .nav-mobile-actions .nav-login {
     display: inline-flex; align-items: center; min-height: 44px;
-    color: rgba(255,255,255,0.88); text-decoration: none;
-    font-size: 14.5px; font-weight: 500; white-space: nowrap;
+    padding: 0 14px; border-radius: 999px;
+    color: rgba(255, 255, 255, 0.90); text-decoration: none;
+    font-size: 14px; font-weight: 500; white-space: nowrap;
+    transition: background 0.16s ease, color 0.16s ease;
   }
   .nav-links a:hover,
-  .nav-mobile-actions .nav-login:hover { color: #fff; }
+  .nav-mobile-actions .nav-login:hover {
+    background: rgba(255, 255, 255, 0.10); color: #fff;
+  }
+  .nav-dock.scrolled .nav-links a,
+  .nav-dock.scrolled .nav-mobile-actions .nav-login {
+    color: var(--ink-soft);
+  }
+  .nav-dock.scrolled .nav-links a:hover,
+  .nav-dock.scrolled .nav-mobile-actions .nav-login:hover {
+    background: rgba(0, 106, 99, 0.07); color: var(--teal-mid);
+  }
+
   .nav-cta {
     display: inline-flex; align-items: center; justify-content: center;
-    min-height: 44px; padding: 0 20px; border-radius: 8px;
-    background: var(--accent); color: var(--teal-deeper) !important;
-    font-size: 14.5px; font-weight: 600 !important;
+    min-height: 44px; padding: 0 20px !important; margin-left: 6px;
+    border-radius: 999px;
+    background: var(--accent) !important; color: var(--teal-deeper) !important;
+    font-size: 14px; font-weight: 600 !important;
     text-decoration: none; white-space: nowrap;
-    transition: background 0.15s ease;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.16s ease;
   }
-  .nav-cta:hover { background: #3EDDBE; }
-  .nav-mobile-actions { display: none; align-items: center; gap: 10px; }
+  .nav-cta:hover { background: #3EDDBE !important; }
+  .nav-dock.scrolled .nav-cta {
+    background: var(--teal-mid) !important; color: #fff !important;
+  }
+  .nav-dock.scrolled .nav-cta:hover {
+    background: var(--teal-dark) !important; color: #fff !important;
+  }
+
+  .nav-mobile-actions { display: none; align-items: center; gap: 8px; }
   .nav-toggle {
     width: 44px; height: 44px; flex: 0 0 44px;
     display: inline-flex; align-items: center; justify-content: center;
-    border: 1px solid rgba(255,255,255,0.22); border-radius: 8px;
-    background: rgba(255,255,255,0.08); color: #fff;
-    cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease;
+    border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10); color: #fff;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
   }
-  .nav-toggle:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.38); }
-  .nav-toggle svg { width: 22px; height: 22px; display: block; }
+  .nav-toggle:hover { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.36); }
+  .nav-dock.scrolled .nav-toggle {
+    border-color: rgba(14, 20, 20, 0.12);
+    background: rgba(14, 20, 20, 0.04);
+    color: var(--ink);
+  }
+  .nav-dock.scrolled .nav-toggle:hover {
+    background: rgba(0, 106, 99, 0.08); border-color: rgba(0, 106, 99, 0.22);
+  }
+  .nav-toggle svg { width: 20px; height: 20px; display: block; }
   .nav-toggle .icon-close { display: none; }
   .nav-toggle[aria-expanded="true"] .icon-menu { display: none; }
   .nav-toggle[aria-expanded="true"] .icon-close { display: block; }
+
   .mobile-nav {
-    background: rgba(0, 51, 47, 0.98);
-    border-top: 1px solid rgba(255,255,255,0.10);
-    box-shadow: 0 18px 36px rgba(0, 24, 22, 0.45);
+    pointer-events: auto;
+    margin-top: 10px;
+    border-radius: 24px;
+    background: rgba(6, 26, 24, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 24px 48px -14px rgba(0, 18, 16, 0.55);
   }
-  .mobile-nav:not([hidden]) { animation: navDrop 0.16s ease; }
+  .mobile-nav.scrolled {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(14, 20, 20, 0.08);
+    box-shadow: 0 24px 48px -14px rgba(14, 20, 20, 0.18);
+  }
+  .mobile-nav:not([hidden]) { animation: navDrop 0.18s var(--ease-out); }
   @keyframes navDrop {
     from { opacity: 0; transform: translateY(-6px); }
     to { opacity: 1; transform: none; }
   }
   .mobile-nav-inner {
-    max-width: 1120px; margin: 0 auto; padding: 8px 24px 20px;
+    padding: 10px 18px 18px;
     display: flex; flex-direction: column;
   }
   .mobile-nav a {
     display: flex; align-items: center; min-height: 44px;
-    padding: 10px 4px; color: rgba(255,255,255,0.92);
-    text-decoration: none; font-size: 15.5px; font-weight: 500;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 10px 8px; border-radius: 12px;
+    color: rgba(255, 255, 255, 0.92); text-decoration: none;
+    font-size: 15.5px; font-weight: 500;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
   .mobile-nav a:hover { color: var(--accent); }
+  .mobile-nav.scrolled a {
+    color: var(--ink);
+    border-bottom-color: rgba(14, 20, 20, 0.07);
+  }
+  .mobile-nav.scrolled a:hover { color: var(--teal-mid); }
   .mobile-nav a.mobile-nav-cta {
     justify-content: center; margin-top: 14px; border-bottom: none;
     background: var(--accent); color: var(--teal-deeper);
-    border-radius: 9px; font-weight: 600; padding: 10px 16px;
-    transition: background 0.15s ease;
+    border-radius: 999px; font-weight: 600; padding: 10px 18px;
+    transition: background 0.16s ease;
   }
   .mobile-nav a.mobile-nav-cta:hover { background: #3EDDBE; color: var(--teal-deeper); }
+  .mobile-nav.scrolled a.mobile-nav-cta {
+    background: var(--teal-mid); color: #fff;
+  }
+  .mobile-nav.scrolled a.mobile-nav-cta:hover {
+    background: var(--teal-dark); color: #fff;
+  }
+
   @media (min-width: 861px) {
     .mobile-nav { display: none !important; }
   }
-  @media (max-width: 1040px) and (min-width: 861px) {
-    .nav-links { gap: 18px; }
-    .nav-links a { font-size: 14px; }
-    .nav-cta { padding: 0 16px; }
+  @media (max-width: 1060px) and (min-width: 861px) {
+    .nav-links a { padding: 0 10px; font-size: 13.5px; }
+    .nav-cta { padding: 0 16px !important; }
   }
   @media (max-width: 860px) {
+    .nav-dock { padding: 6px 8px 6px 16px; }
     .nav-links { display: none; }
     .nav-mobile-actions { display: flex; }
-    .nav-mobile-actions .nav-login { padding: 0 6px; font-size: 14px; }
-    .nav-mobile-actions .nav-cta { padding: 0 14px; font-size: 14px; }
+    .nav-mobile-actions .nav-login { padding: 0 10px; font-size: 14px; }
+    .nav-mobile-actions .nav-cta { padding: 0 16px !important; margin-left: 0; font-size: 13.5px; }
   }
   @media (max-width: 480px) {
+    .site-nav { top: 10px; padding: 0 12px; }
+    .brand-mark, .brand-logo { height: 32px; }
     .nav-mobile-actions .nav-login { display: none; }
+    .nav-mobile-actions .nav-cta { padding: 0 14px !important; font-size: 13px; }
   }
 
-  /* ---------- Hero ---------- */
+  /* ---------- Full-Bleed Hero ---------- */
   .hero {
-    background: var(--grad);
+    background: #002926;
     color: #fff;
     position: relative;
     overflow: hidden;
   }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    width: 100%; height: 100%; display: block;
+  }
+  .hero-bg img {
+    width: 100%; height: 100%; display: block;
+    object-fit: cover; object-position: center 35%;
+  }
   .hero::before {
-    /* subtle radial light, echoes the icon's sheen */
-    content: ""; position: absolute; inset: 0;
-    background: radial-gradient(ellipse 900px 480px at 72% -10%, rgba(30,203,168,0.22), transparent 60%);
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(112deg, rgba(0, 34, 31, 0.92) 0%, rgba(0, 66, 61, 0.80) 48%, rgba(6, 20, 19, 0.62) 100%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    background: radial-gradient(ellipse 900px 480px at 72% -10%, rgba(30, 203, 168, 0.24), transparent 60%);
     pointer-events: none;
   }
   .hero-inner {
-    position: relative;
-    display: grid; grid-template-columns: 1.05fr 0.95fr;
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: 1.06fr 0.94fr;
     gap: 56px; align-items: center;
-    padding: 88px 0 96px;
+    padding: 140px 0 96px;
   }
-  @media (max-width: 900px) {
-    .hero-inner { grid-template-columns: 1fr; padding: 64px 0 72px; gap: 48px; }
+  @media (max-width: 920px) {
+    .hero-inner { grid-template-columns: 1fr; padding: 116px 0 72px; gap: 44px; }
   }
-  .hero-icon {
-    width: 76px; height: 76px; border-radius: 18px;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.35);
-    margin-bottom: 26px; display: block;
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 12.5px; font-weight: 600; letter-spacing: 0.03em;
+    color: rgba(255, 255, 255, 0.92);
+    margin-bottom: 22px;
+  }
+  .eyebrow-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(30, 203, 168, 0.25);
+  }
+  .hero-logo {
+    height: 82px; width: auto; display: block;
+    margin-bottom: 24px;
+    filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.28));
   }
   .hero h1 {
-    font-size: clamp(36px, 4.6vw, 54px);
-    font-weight: 700; margin-bottom: 18px; max-width: 560px;
+    font-size: clamp(38px, 4.8vw, 58px);
+    font-weight: 700; margin-bottom: 20px; max-width: 580px;
   }
   .hero h1 .accent { color: var(--accent); }
   .hero p.sub {
-    font-size: clamp(16px, 1.9vw, 18.5px);
-    color: rgba(255,255,255,0.88);
-    max-width: 520px; margin-bottom: 34px;
+    font-size: clamp(16px, 1.85vw, 18.5px);
+    color: rgba(255, 255, 255, 0.90);
+    max-width: 520px; margin-bottom: 34px; line-height: 1.65;
   }
-  .hero-ctas { display: flex; gap: 14px; flex-wrap: wrap; }
+  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 14px 28px; border-radius: 10px;
-    font-size: 15.5px; font-weight: 600; text-decoration: none;
-    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 12px 28px; border-radius: 999px;
+    font-size: 15px; font-weight: 600; text-decoration: none;
+    transition: transform 0.16s var(--ease-out), background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
   }
   .btn:hover { transform: translateY(-1px); }
   .btn-accent { background: var(--accent); color: var(--teal-deeper); }
   .btn-accent:hover { background: #3EDDBE; }
-  .btn-ghost { border: 1.5px solid rgba(255,255,255,0.42); color: #fff; }
-  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    color: #fff;
+  }
+  .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: var(--accent); color: #fff;
+  }
   .hero-meta {
-    margin-top: 36px; display: flex; gap: 24px; flex-wrap: wrap;
-    font-size: 13.5px; color: rgba(255,255,255,0.88); font-weight: 500;
+    margin-top: 34px; display: flex; gap: 22px; flex-wrap: wrap;
+    font-size: 13.5px; color: rgba(255, 255, 255, 0.88); font-weight: 500;
   }
   .hero-meta span { display: inline-flex; align-items: center; gap: 7px; }
   .hero-meta svg { width: 15px; height: 15px; stroke: var(--accent); }
@@ -240,17 +368,19 @@
   /* ---------- Live board mock ---------- */
   .board {
     background: var(--surface); color: var(--ink);
-    border-radius: 28px; box-shadow: var(--shadow-lg);
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: var(--shadow-hero);
     padding: 14px;
     max-width: 430px; width: 100%;
     justify-self: end;
     font-size: 14px;
   }
-  @media (max-width: 900px) { .board { justify-self: center; } }
+  @media (max-width: 920px) { .board { justify-self: center; } }
   .board-hero {
     background: var(--grad);
     color: #fff;
-    border-radius: 24px;
+    border-radius: 22px;
     padding: 18px;
     position: relative;
     overflow: hidden;
@@ -258,7 +388,7 @@
   }
   .board-hero::before {
     content: ""; position: absolute; inset: 0;
-    background: radial-gradient(ellipse 240px 140px at 100% 0%, rgba(30,203,168,0.2), transparent 58%);
+    background: radial-gradient(ellipse 240px 140px at 100% 0%, rgba(30, 203, 168, 0.22), transparent 58%);
     pointer-events: none;
   }
   .board-hero > * { position: relative; }
@@ -269,25 +399,25 @@
   .board-label {
     display: block;
     font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
-    color: rgba(255,255,255,0.86);
+    color: rgba(255, 255, 255, 0.86);
     margin-bottom: 5px;
   }
   .board-arena { font-size: 23px; font-weight: 800; line-height: 1.1; }
   .live-pill {
     display: inline-flex; align-items: center; gap: 6px;
-    background: rgba(255,255,255,0.18);
+    background: rgba(255, 255, 255, 0.18);
     color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.9px;
     padding: 7px 12px; border-radius: 999px;
     white-space: nowrap;
   }
   .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: pulse 1.6s ease-in-out infinite; }
-  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1);} 50% { opacity: 0.35; transform: scale(0.75);} }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.75); } }
   .board-class {
     font-size: 22px; font-weight: 800; line-height: 1.15;
     margin-bottom: 6px;
   }
   .board-subcopy {
-    color: rgba(255,255,255,0.84);
+    color: rgba(255, 255, 255, 0.86);
     font-size: 14px; line-height: 1.45;
     margin-bottom: 16px;
   }
@@ -297,15 +427,15 @@
     gap: 12px;
   }
   .metric {
-    background: rgba(255,255,255,0.14);
-    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
     padding: 13px 14px;
     min-width: 0;
   }
   .metric .label {
     display: block;
     font-size: 11px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
-    color: rgba(255,255,255,0.86);
+    color: rgba(255, 255, 255, 0.86);
     margin-bottom: 6px;
   }
   .metric .value {
@@ -324,7 +454,7 @@
   }
   .board-card + .board-card { margin-top: 12px; }
   .board-card-title {
-    font-size: 18px; font-weight: 800; color: var(--ink); margin-bottom: 4px;
+    font-size: 17.5px; font-weight: 800; color: var(--ink); margin-bottom: 4px;
   }
   .board-card p {
     color: var(--dim); font-size: 13.5px; line-height: 1.45;
@@ -332,10 +462,10 @@
   }
   .result-row, .leaderboard-row {
     display: flex; align-items: center; gap: 12px;
-    border: 1px solid rgba(14,20,20,0.08);
-    border-radius: 18px;
+    border: 1px solid rgba(14, 20, 20, 0.08);
+    border-radius: 16px;
     background: #fff;
-    padding: 13px 14px;
+    padding: 12px 14px;
   }
   .result-row + .result-row, .leaderboard-row + .leaderboard-row { margin-top: 10px; }
   .result-copy, .leaderboard-copy { flex: 1; min-width: 0; }
@@ -379,139 +509,301 @@
   .pill-clear { background: var(--green-bg); color: var(--green-fg); }
   .pill-faults { background: var(--amber-bg); color: var(--amber-fg); }
 
+  /* ---------- Photo Frames & Hover Watermarks ---------- */
+  .photo-frame {
+    position: relative; overflow: hidden;
+    border-radius: 24px;
+    border: 1px solid var(--hairline);
+    background: #0B1F1D;
+    box-shadow: var(--shadow-md);
+  }
+  .photo-frame picture,
+  .photo-frame img {
+    width: 100%; height: 100%; display: block;
+  }
+  .photo-frame img {
+    object-fit: cover; object-position: center 40%;
+    transition: transform 0.55s var(--ease-out);
+  }
+  .photo-frame:hover img { transform: scale(1.03); }
+
+  .photo-watermark {
+    position: absolute; bottom: 12px; right: 12px; z-index: 3;
+    background: rgba(10, 18, 18, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: rgba(255, 255, 255, 0.95);
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 500; letter-spacing: 0.02em;
+    display: inline-flex; align-items: center; gap: 6px;
+    pointer-events: none;
+    opacity: 0; transform: translateY(4px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .photo-watermark svg { width: 13px; height: 13px; flex-shrink: 0; color: var(--accent); }
+  .photo-frame:hover .photo-watermark,
+  .photo-frame:focus-visible .photo-watermark,
+  .hero:hover .hero-watermark {
+    opacity: 1; transform: translateY(0);
+  }
+  .hero-watermark {
+    bottom: 16px; right: 20px; z-index: 3;
+  }
+
   /* ---------- Sections ---------- */
-  section { padding: 84px 0; }
+  section { padding: 96px 0; }
   section.alt { background: var(--surface); }
   .kicker {
     display: inline-flex; align-items: center; gap: 8px;
     text-transform: uppercase; letter-spacing: 2px; font-size: 12px;
     color: var(--teal-mid); font-weight: 700; margin-bottom: 14px;
   }
-  .kicker::before { content: ""; width: 26px; height: 2px; background: var(--accent); }
-  .section-title { font-size: clamp(27px, 3.4vw, 38px); font-weight: 700; margin-bottom: 14px; }
-  .section-title:last-child { margin-bottom: 36px; }
-  .section-lead { color: var(--dim); max-width: 620px; margin-bottom: 44px; font-size: 16.5px; }
-  .section-lead-tight { margin-bottom: 20px; }
+  .kicker::before { content: ""; width: 24px; height: 2px; border-radius: 999px; background: var(--accent); }
+  .section-title { font-size: clamp(28px, 3.5vw, 40px); font-weight: 700; margin-bottom: 14px; }
+  .section-title:last-child { margin-bottom: 38px; }
+  .section-lead { color: var(--dim); max-width: 620px; margin-bottom: 48px; font-size: 16.5px; line-height: 1.65; }
+  .section-lead-tight { margin-bottom: 22px; }
 
   /* Reveal on scroll (progressively enhanced) */
-  .reveal { transition: opacity 0.55s ease, transform 0.55s ease; }
+  .reveal { transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out); }
   html.js-reveal .reveal:not(.visible) { opacity: 0; transform: translateY(18px); }
   .reveal.visible { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: reduce) {
-    html.js-reveal .reveal:not(.visible),
-    .reveal { opacity: 1; transform: none; transition: none; }
-    .live-dot { animation: none; }
-    .mobile-nav:not([hidden]) { animation: none; }
-    .btn, .feature, .store-btn, .nav-cta, .nav-toggle, .skip-link, button[type="submit"] { transition: none; }
-    .btn:hover, .feature:hover, .store-btn:hover { transform: none; }
-    html { scroll-behavior: auto; }
-  }
 
-  /* ---------- Features ---------- */
-  .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
-  .feature {
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 14px; padding: 28px;
-    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  /* ---------- Features Bento ---------- */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+    gap: 20px;
   }
-  section:not(.alt) .feature { background: var(--surface); box-shadow: var(--shadow-sm); }
-  .feature:hover { transform: translateY(-3px); box-shadow: 0 12px 28px -8px rgba(0,77,72,0.16); border-color: #CBE8E1; }
+  .feature {
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    border-radius: 24px;
+    padding: 30px;
+    transition: transform 0.22s var(--ease-out), box-shadow 0.22s var(--ease-out), border-color 0.22s ease;
+  }
+  .feature:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -18px rgba(0, 77, 72, 0.16);
+    border-color: rgba(0, 133, 124, 0.22);
+  }
   .feature .ficon {
-    width: 44px; height: 44px; border-radius: 11px;
-    background: var(--teal-soft); color: var(--teal-hi);
+    width: 48px; height: 48px; border-radius: 16px;
+    background: var(--teal-soft); color: var(--teal-mid);
     display: flex; align-items: center; justify-content: center;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
   .feature .ficon svg { width: 22px; height: 22px; }
-  .feature h3 { font-size: 17.5px; font-weight: 600; margin-bottom: 8px; }
-  .feature p { color: var(--dim); font-size: 14.5px; }
+  .feature h3 { font-size: 17.5px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.01em; }
+  .feature p { color: var(--dim); font-size: 14.5px; line-height: 1.62; }
 
-  /* ---------- How it works ---------- */
-  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; counter-reset: step; }
+  /* ---------- Built for Every Ring Showcase ---------- */
+  .arena-bento {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  @media (max-width: 920px) {
+    .arena-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .arena-bento .arena-card:last-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+  }
+  @media (max-width: 620px) {
+    .arena-bento { grid-template-columns: 1fr; }
+    .arena-bento .arena-card:last-child { grid-column: auto; aspect-ratio: 4 / 3; }
+  }
+  .arena-card {
+    aspect-ratio: 4 / 3;
+  }
+  .arena-card::after {
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(180deg, rgba(6, 20, 19, 0.04) 42%, rgba(0, 28, 25, 0.76) 100%);
+    pointer-events: none;
+  }
+  .arena-pill {
+    position: absolute; bottom: 14px; left: 14px; z-index: 2;
+    max-width: calc(100% - 28px);
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 14px; border-radius: 999px;
+    background: rgba(6, 26, 24, 0.66);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    color: rgba(255, 255, 255, 0.96);
+    font-size: 12.5px; font-weight: 600; line-height: 1.3;
+    transition: transform 0.24s var(--ease-out);
+  }
+  .arena-pill-dot {
+    width: 6px; height: 6px; flex: 0 0 6px;
+    border-radius: 50%; background: var(--accent);
+  }
+  .arena-card:hover .arena-pill,
+  .arena-card:focus-visible .arena-pill {
+    transform: translateY(-34px);
+  }
+
+  /* ---------- How It Works (Inset Deep-Teal Panel) ---------- */
+  .how-panel {
+    background: var(--grad-deep);
+    color: #fff;
+    border-radius: 32px;
+    padding: 56px 48px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 28px 64px -24px rgba(0, 38, 35, 0.45);
+  }
+  .how-panel::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 680px 360px at 88% -8%, rgba(30, 203, 168, 0.18), transparent 62%);
+    pointer-events: none;
+  }
+  .how-panel > * { position: relative; }
+  .how-panel .kicker { color: var(--accent); }
+  .how-panel .section-title { color: #fff; }
+  .how-panel .section-lead { color: rgba(255, 255, 255, 0.82); margin-bottom: 40px; }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    counter-reset: step;
+  }
   @media (max-width: 979px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 559px) { .steps { grid-template-columns: 1fr; } }
   .step {
-    background: var(--teal-dark); color: #fff;
-    border-radius: 14px; padding: 30px 26px; position: relative; overflow: hidden;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #fff;
+    border-radius: 22px;
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
   }
   .step::before {
     counter-increment: step; content: counter(step, decimal-leading-zero);
     position: absolute; top: 14px; right: 18px;
-    font-family: var(--serif); font-size: 44px; font-weight: 700;
-    color: rgba(30,203,168,0.22); line-height: 1;
+    font-family: var(--serif); font-size: 42px; font-weight: 700;
+    color: rgba(30, 203, 168, 0.22); line-height: 1;
   }
   .step h3 { font-size: 17px; font-weight: 600; margin-bottom: 8px; color: var(--accent); }
-  .step p { font-size: 14px; color: rgba(255,255,255,0.84); }
+  .step p { font-size: 14px; color: rgba(255, 255, 255, 0.84); line-height: 1.6; }
 
   /* ---------- Audience ---------- */
-  .audience-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 20px; }
-  .audience {
-    background: var(--surface); border: 1px solid var(--border);
-    border-top: 3px solid var(--teal-hi);
-    border-radius: 14px; padding: 28px; box-shadow: var(--shadow-sm);
+  .audience-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 20px;
   }
-  .audience h3 { font-size: 17.5px; font-weight: 600; margin-bottom: 14px; }
+  .audience {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 24px;
+    padding: 30px;
+    box-shadow: var(--shadow-sm);
+  }
+  .role-pill {
+    display: inline-flex; align-items: center;
+    padding: 5px 12px; border-radius: 999px;
+    background: var(--teal-soft); color: var(--teal-mid);
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .audience h3 { font-size: 19px; font-weight: 600; margin-bottom: 16px; letter-spacing: -0.01em; }
   .audience ul { list-style: none; }
-  .audience li { padding: 6px 0 6px 28px; position: relative; font-size: 14.5px; color: var(--ink-soft); }
+  .audience li { padding: 7px 0 7px 28px; position: relative; font-size: 14.5px; color: var(--ink-soft); }
   .audience li svg {
-    position: absolute; left: 0; top: 9px;
+    position: absolute; left: 0; top: 10px;
     width: 17px; height: 17px; color: var(--teal-hi);
   }
 
-  /* ---------- About ---------- */
-  .about-flex { display: flex; gap: 48px; flex-wrap: wrap; align-items: flex-start; }
-  .about-text { flex: 1 1 440px; }
-  .about-text p { margin-bottom: 16px; color: var(--ink-soft); font-size: 15.5px; }
-  .about-aside {
-    flex: 1 1 300px;
-    background: var(--grad); color: #fff;
-    border-radius: 14px; padding: 28px;
+  /* ---------- About + Ring Mosaic ---------- */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.02fr 0.98fr;
+    gap: 48px;
+    align-items: start;
   }
-  .about-aside h3 { font-family: var(--serif); font-size: 19px; margin-bottom: 12px; color: var(--accent); }
-  .about-aside p { font-size: 14.5px; color: rgba(255,255,255,0.88); }
+  @media (max-width: 920px) {
+    .about-grid { grid-template-columns: 1fr; gap: 36px; }
+  }
+  .about-text p { margin-bottom: 16px; color: var(--ink-soft); font-size: 15.5px; line-height: 1.68; }
+  .about-aside {
+    margin-top: 26px;
+    background: var(--grad); color: #fff;
+    border-radius: 24px; padding: 28px;
+    position: relative; overflow: hidden;
+  }
+  .about-aside::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 280px 180px at 95% 0%, rgba(30, 203, 168, 0.22), transparent 62%);
+    pointer-events: none;
+  }
+  .about-aside > * { position: relative; }
+  .about-aside h3 { font-family: var(--serif); font-size: 20px; margin-bottom: 10px; color: var(--accent); }
+  .about-aside p { font-size: 14.5px; color: rgba(255, 255, 255, 0.90); margin-bottom: 0; line-height: 1.62; }
+
+  .about-mosaic {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .mosaic-wide { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+  .mosaic-tile { aspect-ratio: 4 / 3; }
+  @media (max-width: 520px) {
+    .about-mosaic { grid-template-columns: 1fr; }
+    .mosaic-wide { grid-column: auto; aspect-ratio: 4 / 3; }
+  }
 
   /* ---------- Download ---------- */
   .download-card {
     background: var(--grad); color: #fff;
-    border-radius: 20px; padding: 56px 48px;
-    display: flex; align-items: center; gap: 44px; flex-wrap: wrap;
+    border-radius: 32px; padding: 56px 52px;
+    display: flex; align-items: center; gap: 48px; flex-wrap: wrap;
     position: relative; overflow: hidden;
+    box-shadow: 0 28px 64px -24px rgba(0, 51, 47, 0.42);
   }
   .download-card::before {
     content: ""; position: absolute; inset: 0;
-    background: radial-gradient(ellipse 500px 300px at 85% 120%, rgba(30,203,168,0.25), transparent 65%);
+    background: radial-gradient(ellipse 520px 320px at 85% 120%, rgba(30, 203, 168, 0.26), transparent 65%);
     pointer-events: none;
   }
-  .download-card img.appicon {
-    width: 108px; height: 108px; border-radius: 24px;
-    box-shadow: 0 14px 34px rgba(0,0,0,0.4); position: relative;
+  .download-logo {
+    height: 88px; width: auto; display: block; position: relative;
+    filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.28));
   }
-  .download-copy { flex: 1 1 320px; position: relative; }
-  .download-copy h2 { font-size: clamp(24px, 3vw, 32px); margin-bottom: 10px; }
-  .download-copy p { color: rgba(255,255,255,0.85); font-size: 15.5px; margin-bottom: 24px; max-width: 480px; }
+  .download-copy { flex: 1 1 340px; position: relative; }
+  .download-copy h2 { font-size: clamp(26px, 3.2vw, 34px); margin-bottom: 12px; }
+  .download-copy p { color: rgba(255, 255, 255, 0.88); font-size: 15.5px; margin-bottom: 26px; max-width: 500px; }
   .store-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
   .store-btn {
-    display: inline-flex; align-items: center; gap: 11px;
+    display: inline-flex; align-items: center; gap: 12px;
     background: #0E1414; color: #fff; text-decoration: none;
-    border: 1px solid rgba(255,255,255,0.25);
-    border-radius: 11px; padding: 9px 20px; min-width: 180px;
-    transition: transform 0.12s ease, background 0.15s ease;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 16px; padding: 11px 22px; min-width: 188px;
+    transition: transform 0.16s var(--ease-out), background 0.16s ease, border-color 0.16s ease;
   }
-  .store-btn:not(.disabled):hover { transform: translateY(-1px); background: #1c2424; }
+  .store-btn:not(.disabled):hover {
+    transform: translateY(-2px); background: #1a2424; border-color: rgba(255, 255, 255, 0.40);
+  }
   .store-btn svg { width: 26px; height: 26px; flex-shrink: 0; }
-  .store-btn .lines small { display: block; font-size: 10.5px; opacity: 0.8; line-height: 1.3; }
+  .store-btn .lines small { display: block; font-size: 10.5px; opacity: 0.82; line-height: 1.3; }
   .store-btn .lines strong { font-size: 16.5px; font-weight: 600; }
   .store-btn.disabled { opacity: 0.6; pointer-events: none; cursor: default; }
 
-  /* ---------- Demo form ---------- */
+  /* ---------- Demo Form ---------- */
   .demo-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: start; }
   @media (max-width: 860px) { .demo-grid { grid-template-columns: 1fr; gap: 36px; } }
   .demo-points { list-style: none; margin-top: 8px; }
   .demo-points li { padding: 9px 0 9px 32px; position: relative; color: var(--ink-soft); font-size: 15px; }
   .demo-points li svg { position: absolute; left: 0; top: 11px; width: 19px; height: 19px; color: var(--teal-hi); }
   .demo-form {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 16px; padding: 34px; box-shadow: var(--shadow-sm);
+    background: var(--surface);
+    border: 1px solid rgba(14, 20, 20, 0.08);
+    border-radius: 28px;
+    padding: 36px;
+    box-shadow: var(--shadow-md);
   }
   form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 560px) { form .row { grid-template-columns: 1fr; } }
@@ -519,8 +811,9 @@
   .req { color: var(--teal-mid); font-weight: 700; margin-left: 2px; }
   form > label:first-of-type, form .row:first-of-type label { margin-top: 0; }
   input, select, textarea {
-    width: 100%; padding: 11px 14px; font-size: 16px; line-height: 1.4; font-family: inherit;
-    border: 1px solid #D7D4CB; border-radius: 9px; background-color: var(--bg); color: var(--ink);
+    width: 100%; padding: 12px 14px; font-size: 16px; line-height: 1.4; font-family: inherit;
+    border: 1px solid #D7D4CB; border-radius: 12px; background-color: var(--bg); color: var(--ink);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
   }
   select {
     appearance: none;
@@ -534,7 +827,7 @@
   textarea { resize: vertical; min-height: 112px; }
   input:focus, select:focus, textarea:focus {
     outline: none; border-color: var(--teal-mid);
-    box-shadow: 0 0 0 3px rgba(0,106,99,0.18); background-color: var(--surface);
+    box-shadow: 0 0 0 3px rgba(0, 106, 99, 0.18); background-color: var(--surface);
   }
   input:focus-visible, select:focus-visible, textarea:focus-visible {
     outline: 2px solid var(--teal-mid);
@@ -546,26 +839,27 @@
   }
   button[type="submit"] {
     margin-top: 24px; border: none; cursor: pointer; width: 100%;
+    min-height: 50px;
     background: var(--teal-mid); color: #fff;
-    padding: 14px 34px; border-radius: 10px; font-size: 15.5px; font-weight: 600;
+    padding: 14px 34px; border-radius: 999px; font-size: 15.5px; font-weight: 600;
     font-family: inherit;
-    transition: background 0.15s ease;
+    transition: background 0.16s ease, transform 0.16s var(--ease-out);
   }
-  button[type="submit"]:hover:not(:disabled) { background: var(--teal-dark); }
+  button[type="submit"]:hover:not(:disabled) { background: var(--teal-dark); transform: translateY(-1px); }
+  button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
   .form-note { font-size: 13px; color: var(--dim); margin-top: 14px; text-align: center; }
   .form-status { font-size: 14px; margin-top: 14px; text-align: center; color: #B4231D; font-weight: 500; }
   .form-status:empty { display: none; }
-  .form-success { text-align: center; padding: 28px 10px; border-radius: 12px; }
+  .form-success { text-align: center; padding: 28px 10px; border-radius: 16px; }
   .form-success svg { width: 46px; height: 46px; color: var(--teal-hi); margin-bottom: 14px; }
   .form-success h3 { font-family: var(--serif); font-size: 21px; margin-bottom: 8px; }
   .form-success p { color: var(--dim); font-size: 15px; }
-  button[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
 
   /* ---------- Footer ---------- */
-  footer { background: var(--teal-deeper); color: rgba(255,255,255,0.78); padding: 52px 0 36px; font-size: 14px; }
+  footer { background: var(--teal-deeper); color: rgba(255, 255, 255, 0.80); padding: 60px 0 38px; font-size: 14px; }
   .footer-grid {
     display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr;
-    gap: 36px; margin-bottom: 36px;
+    gap: 36px; margin-bottom: 38px;
   }
   @media (max-width: 860px) {
     .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; }
@@ -573,36 +867,36 @@
   @media (max-width: 520px) {
     .footer-grid { grid-template-columns: 1fr; gap: 28px; }
   }
-  .footer-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .footer-brand img { width: 30px; height: 30px; border-radius: 7px; display: block; }
-  .footer-brand span { font-family: var(--serif); font-size: 19px; font-weight: 700; color: #fff; }
+  .footer-logo { height: 44px; width: auto; display: block; margin-bottom: 14px; }
   .footer-heading {
-    font-family: var(--sans); color: #fff; font-size: 13px; font-weight: 700;
+    font-family: var(--sans); color: #fff; font-size: 12.5px; font-weight: 700;
     text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 12px; line-height: 1.4;
   }
   .footer-links { list-style: none; }
   .footer-links a {
     display: inline-block; padding: 5px 0; line-height: 1.5;
-    color: rgba(255,255,255,0.78); text-decoration: none;
+    color: rgba(255, 255, 255, 0.80); text-decoration: none;
   }
   .footer-links a:hover { color: var(--accent); }
   footer p { line-height: 1.75; }
-  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.12); padding-top: 22px; font-size: 12.5px; color: rgba(255,255,255,0.72); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 22px; font-size: 12.5px; color: rgba(255, 255, 255, 0.72);
+  }
 
   /* ---------- Small-screen rhythm & board polish ---------- */
   @media (max-width: 640px) {
-    section { padding: 56px 0; }
+    section { padding: 64px 0; }
     .container { padding: 0 20px; }
-    .nav-inner { padding: 8px 20px; }
-    .mobile-nav-inner { padding: 8px 20px 20px; }
-    .hero-inner { padding: 48px 0 56px; gap: 36px; }
-    .download-card { padding: 32px 24px; gap: 28px; }
-    .download-card img.appicon { width: 84px; height: 84px; border-radius: 20px; }
-    .demo-form { padding: 24px 20px; }
+    .hero-logo { height: 68px; margin-bottom: 20px; }
+    .how-panel { padding: 36px 22px; border-radius: 26px; }
+    .download-card { padding: 36px 24px; gap: 28px; border-radius: 26px; }
+    .download-logo { height: 70px; }
+    .demo-form { padding: 26px 20px; border-radius: 24px; }
   }
   @media (max-width: 480px) {
     .board { padding: 12px; border-radius: 24px; }
-    .board-hero { padding: 14px; border-radius: 20px; }
+    .board-hero { padding: 14px; border-radius: 18px; }
     .board-arena { font-size: 20px; }
     .board-class { font-size: 19px; }
     .board-metrics { gap: 8px; }
@@ -611,51 +905,79 @@
     .board-card { padding: 14px; border-radius: 18px; }
     .result-row, .leaderboard-row { padding: 11px 12px; gap: 10px; }
   }
+
+  /* ---------- Reduced Motion ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    html.js-reveal .reveal:not(.visible),
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .live-dot { animation: none; }
+    .mobile-nav:not([hidden]) { animation: none; }
+    .nav-dock, .brand-logo, .btn, .feature, .store-btn, .nav-cta, .nav-toggle,
+    .skip-link, button[type="submit"], .photo-frame img, .photo-watermark, .arena-pill {
+      transition: none;
+    }
+    .btn:hover, .feature:hover, .store-btn:hover, button[type="submit"]:hover,
+    .photo-frame:hover img {
+      transform: none;
+    }
+    .photo-watermark { transform: none; }
+  }
 </style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 
-<nav aria-label="Primary">
-  <div class="nav-inner">
-    <a class="brand" href="#top" aria-label="Showtime home">
-      <img src="assets/icon-256.png" alt="" width="34" height="34">
-      <span>Showtime</span>
-    </a>
-    <div class="nav-links">
-      <a href="#features">Features</a>
-      <a href="#how">How It Works</a>
-      <a href="#about">About</a>
-      <a href="#download">Download</a>
-      <a class="nav-login" href="https://showtime-portal.vercel.app/sign-in">Log in</a>
-      <a class="nav-cta" href="#demo">Book a Demo</a>
+<nav class="site-nav" aria-label="Primary">
+  <div class="nav-shell">
+    <div class="nav-dock" id="nav-dock">
+      <a class="brand" href="#top" aria-label="Showtime home">
+        <span class="brand-mark">
+          <img class="brand-logo brand-logo-white" src="assets/logo-white.png" alt="" width="680" height="333" decoding="async">
+          <img class="brand-logo brand-logo-teal" src="assets/logo-teal.png" alt="" width="680" height="333" decoding="async">
+        </span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how">How It Works</a>
+        <a href="#about">About</a>
+        <a href="#download">Download</a>
+        <a class="nav-login" href="https://showtime-portal.vercel.app/sign-in">Log in</a>
+        <a class="nav-cta" href="#demo">Book a Demo</a>
+      </div>
+      <div class="nav-mobile-actions">
+        <a class="nav-login" href="https://showtime-portal.vercel.app/sign-in">Log in</a>
+        <a class="nav-cta" href="#demo">Book a Demo</a>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+          <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
     </div>
-    <div class="nav-mobile-actions">
-      <a class="nav-login" href="https://showtime-portal.vercel.app/sign-in">Log in</a>
-      <a class="nav-cta" href="#demo">Book a Demo</a>
-      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
-        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-  </div>
-  <div class="mobile-nav" id="mobile-nav" hidden>
-    <div class="mobile-nav-inner">
-      <a href="#features">Features</a>
-      <a href="#how">How It Works</a>
-      <a href="#about">About</a>
-      <a href="#download">Download</a>
-      <a href="https://showtime-portal.vercel.app/sign-in">Log in</a>
-      <a class="mobile-nav-cta" href="#demo">Book a Demo</a>
+    <div class="mobile-nav" id="mobile-nav" hidden>
+      <div class="mobile-nav-inner">
+        <a href="#features">Features</a>
+        <a href="#how">How It Works</a>
+        <a href="#about">About</a>
+        <a href="#download">Download</a>
+        <a href="https://showtime-portal.vercel.app/sign-in">Log in</a>
+        <a class="mobile-nav-cta" href="#demo">Book a Demo</a>
+      </div>
     </div>
   </div>
 </nav>
 
 <main id="main" tabindex="-1">
 <header class="hero" id="top">
+  <picture class="hero-bg">
+    <source srcset="assets/photos/hero-jumping-blossoms.webp" type="image/webp">
+    <img src="assets/photos/hero-jumping-blossoms.jpg" alt="" width="1024" height="682" decoding="async" fetchpriority="high">
+  </picture>
+
   <div class="container hero-inner">
     <div>
-      <img class="hero-icon" src="assets/icon-256.png" alt="Showtime app icon" width="76" height="76">
+      <img class="hero-logo" src="assets/logo-white.png" alt="Showtime" width="680" height="333" decoding="async">
+      <div class="hero-eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>South African Equestrian Platform</div>
       <h1>Run your horse show <span class="accent">in real time</span>.</h1>
       <p class="sub">Auto-generated riding orders, live arena boards, and one-tap steward scoring — everything a South African show needs, from SANESA school leagues to open jumping.</p>
       <div class="hero-ctas">
@@ -756,6 +1078,11 @@
       </div>
     </div>
   </div>
+
+  <div class="photo-watermark hero-watermark" aria-hidden="true">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+    <span>Photo &middot; Emma Rippon</span>
+  </div>
 </header>
 
 <section id="features" class="alt">
@@ -800,35 +1127,84 @@
   </div>
 </section>
 
-<section id="how">
+<section id="arenas">
   <div class="container">
     <div class="reveal">
-      <p class="kicker">How It Works</p>
-      <h2 class="section-title">Show day, simplified</h2>
-      <p class="section-lead">Set up once, and the day runs itself — every role sees exactly what they need, when they need it.</p>
+      <p class="kicker">Built for Every Ring</p>
+      <h2 class="section-title">From open jumping to dressage warm-ups</h2>
+      <p class="section-lead">Whether you run a single training ring or six simultaneous championship arenas, Showtime adapts to how South African disciplines actually score and flow.</p>
     </div>
-    <div class="steps">
-      <div class="step reveal">
-        <h3>Create your show</h3>
-        <p>Add your event, arenas and classes in minutes. Riders enter from their phones with saved profiles.</p>
+    <div class="arena-bento">
+      <figure class="photo-frame arena-card reveal" tabindex="0">
+        <picture>
+          <source srcset="assets/photos/jumping-kyalami.webp" type="image/webp">
+          <img src="assets/photos/jumping-kyalami.jpg" alt="Bay horse in navy ear bonnet clearing a Kyalami Park show jumping fence" width="1024" height="682" loading="lazy" decoding="async">
+        </picture>
+        <span class="arena-pill"><span class="arena-pill-dot" aria-hidden="true"></span>Show Jumping &middot; A2, Two-Phase &amp; Table C</span>
+        <figcaption class="photo-watermark">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span>Photo &middot; Emma Rippon</span>
+        </figcaption>
+      </figure>
+
+      <figure class="photo-frame arena-card reveal" tabindex="0">
+        <picture>
+          <source srcset="assets/photos/dressage-arena.webp" type="image/webp">
+          <img src="assets/photos/dressage-arena.jpg" alt="Dressage rider in navy shadbelly on a braided dark bay horse at arena letter K" width="1024" height="682" loading="lazy" decoding="async">
+        </picture>
+        <span class="arena-pill"><span class="arena-pill-dot" aria-hidden="true"></span>Dressage &middot; Movement-by-Movement Scoring</span>
+        <figcaption class="photo-watermark">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span>Photo &middot; Emma Rippon</span>
+        </figcaption>
+      </figure>
+
+      <figure class="photo-frame arena-card reveal" tabindex="0">
+        <picture>
+          <source srcset="assets/photos/jumping-maple-ridge.webp" type="image/webp">
+          <img src="assets/photos/jumping-maple-ridge.jpg" alt="Dark bay horse clearing an oxer at Maple Ridge arenas" width="1024" height="682" loading="lazy" decoding="async">
+        </picture>
+        <span class="arena-pill"><span class="arena-pill-dot" aria-hidden="true"></span>Multi-Arena &middot; Live Clash &amp; Gate Updates</span>
+        <figcaption class="photo-watermark">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <span>Photo &middot; Emma Rippon</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="alt">
+  <div class="container">
+    <div class="how-panel reveal">
+      <div>
+        <p class="kicker">How It Works</p>
+        <h2 class="section-title">Show day, simplified</h2>
+        <p class="section-lead">Set up once, and the day runs itself — every role sees exactly what they need, when they need it.</p>
       </div>
-      <div class="step reveal">
-        <h3>Publish the order</h3>
-        <p>Generate a fair riding order and day schedule automatically. Every entered rider is notified instantly.</p>
-      </div>
-      <div class="step reveal">
-        <h3>Run it live</h3>
-        <p>Stewards advance each class with one tap. Times, faults and placings flow straight to the live board.</p>
-      </div>
-      <div class="step reveal">
-        <h3>Results, instantly</h3>
-        <p>Leaderboards are final the moment the last horse jumps — no scoreboard scramble, no paper to chase.</p>
+      <div class="steps">
+        <div class="step reveal">
+          <h3>Create your show</h3>
+          <p>Add your event, arenas and classes in minutes. Riders enter from their phones with saved profiles.</p>
+        </div>
+        <div class="step reveal">
+          <h3>Publish the order</h3>
+          <p>Generate a fair riding order and day schedule automatically. Every entered rider is notified instantly.</p>
+        </div>
+        <div class="step reveal">
+          <h3>Run it live</h3>
+          <p>Stewards advance each class with one tap. Times, faults and placings flow straight to the live board.</p>
+        </div>
+        <div class="step reveal">
+          <h3>Results, instantly</h3>
+          <p>Leaderboards are final the moment the last horse jumps — no scoreboard scramble, no paper to chase.</p>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section id="who" class="alt">
+<section id="who">
   <div class="container">
     <div class="reveal">
       <p class="kicker">Who It's For</p>
@@ -836,6 +1212,7 @@
     </div>
     <div class="audience-grid">
       <div class="audience reveal">
+        <span class="role-pill">Show Office</span>
         <h3>Organisers</h3>
         <ul>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Create events, classes and arenas in minutes</li>
@@ -845,6 +1222,7 @@
         </ul>
       </div>
       <div class="audience reveal">
+        <span class="role-pill">Competitors</span>
         <h3>Riders, Trainers &amp; Parents</h3>
         <ul>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Enter shows from your phone in a few taps</li>
@@ -854,6 +1232,7 @@
         </ul>
       </div>
       <div class="audience reveal">
+        <span class="role-pill">In the Ring</span>
         <h3>Stewards &amp; Judges</h3>
         <ul>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>No account setup — join with an event code</li>
@@ -866,30 +1245,65 @@
   </div>
 </section>
 
-<section id="about">
+<section id="about" class="alt">
   <div class="container">
-    <div class="reveal">
-      <p class="kicker">About Us</p>
-      <h2 class="section-title">Built by people who've stood at the ring all day</h2>
-    </div>
-    <div class="about-flex">
-      <div class="about-text reveal">
-        <p>Showtime started with a frustration familiar to anyone in South African equestrian sport: riding orders drawn up by hand the night before, schedules that drift within the first hour, and riders who spend the whole day asking "how long until my class?"</p>
-        <p>We're building the tool we wished existed — a single app where organisers set up the show, the system draws fair riding orders automatically, stewards keep each arena moving with one tap, and everyone on the ground sees exactly what's happening in every ring, live.</p>
-        <p>Showtime supports all disciplines — show jumping, dressage, showing, Western, endurance and more — and works with events run under SASJ, SANESA, Equestrian SA or independently.</p>
+    <div class="about-grid">
+      <div class="reveal">
+        <p class="kicker">About Us</p>
+        <h2 class="section-title">Built by people who've stood at the ring all day</h2>
+        <div class="about-text">
+          <p>Showtime started with a frustration familiar to anyone in South African equestrian sport: riding orders drawn up by hand the night before, schedules that drift within the first hour, and riders who spend the whole day asking "how long until my class?"</p>
+          <p>We're building the tool we wished existed — a single app where organisers set up the show, the system draws fair riding orders automatically, stewards keep each arena moving with one tap, and everyone on the ground sees exactly what's happening in every ring, live.</p>
+          <p>Showtime supports all disciplines — show jumping, dressage, showing, Western, endurance and more — and works with events run under SASJ, SANESA, Equestrian SA or independently.</p>
+        </div>
+        <div class="about-aside">
+          <h3>Why South Africa first?</h3>
+          <p>International platforms weren't built for how SA shows actually run — school leagues, volunteer stewards, rural showgrounds with patchy signal. Showtime is designed for exactly that: lightweight, offline-tolerant, and simple enough that a first-time volunteer needs zero training.</p>
+        </div>
       </div>
-      <div class="about-aside reveal">
-        <h3>Why South Africa first?</h3>
-        <p>International platforms weren't built for how SA shows actually run — school leagues, volunteer stewards, rural showgrounds with patchy signal. Showtime is designed for exactly that: lightweight, offline-tolerant, and simple enough that a first-time volunteer needs zero training.</p>
+
+      <div class="about-mosaic reveal">
+        <figure class="photo-frame mosaic-wide" tabindex="0">
+          <picture>
+            <source srcset="assets/photos/jumping-cheval.webp" type="image/webp">
+            <img src="assets/photos/jumping-cheval.jpg" alt="Dark bay horse clearing a green and white Cheval Liberte vertical against golden autumn trees" width="1024" height="682" loading="lazy" decoding="async">
+          </picture>
+          <figcaption class="photo-watermark">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            <span>Photo &middot; Emma Rippon</span>
+          </figcaption>
+        </figure>
+
+        <figure class="photo-frame mosaic-tile" tabindex="0">
+          <picture>
+            <source srcset="assets/photos/jumping-countrylife.webp" type="image/webp">
+            <img src="assets/photos/jumping-countrylife.jpg" alt="Chestnut horse with white socks clearing a Countrylife Properties jump at a thatched-roof South African venue" width="1024" height="682" loading="lazy" decoding="async">
+          </picture>
+          <figcaption class="photo-watermark">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            <span>Photo &middot; Emma Rippon</span>
+          </figcaption>
+        </figure>
+
+        <figure class="photo-frame mosaic-tile" tabindex="0">
+          <picture>
+            <source srcset="assets/photos/jumping-equicover.webp" type="image/webp">
+            <img src="assets/photos/jumping-equicover.jpg" alt="Dark bay horse clearing a bright Equi-Cover oxer in sunshine" width="1024" height="682" loading="lazy" decoding="async">
+          </picture>
+          <figcaption class="photo-watermark">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            <span>Photo &middot; Emma Rippon</span>
+          </figcaption>
+        </figure>
       </div>
     </div>
   </div>
 </section>
 
-<section id="download" class="alt">
+<section id="download">
   <div class="container">
     <div class="download-card reveal">
-      <img class="appicon" src="assets/icon-256.png" alt="Showtime app icon" width="108" height="108" loading="lazy" decoding="async">
+      <img class="download-logo" src="assets/logo-white.png" alt="Showtime" width="680" height="333" loading="lazy" decoding="async">
       <div class="download-copy">
         <h2>Get Showtime on your phone</h2>
         <p>For riders, trainers and spectators. Browse events, manage your entries, and follow live arena boards from anywhere on the showground.</p>
@@ -908,7 +1322,7 @@
   </div>
 </section>
 
-<section id="demo">
+<section id="demo" class="alt">
   <div class="container">
     <div class="demo-grid">
       <div class="reveal">
@@ -972,10 +1386,7 @@
   <div class="container">
     <div class="footer-grid">
       <div>
-        <div class="footer-brand">
-          <img src="assets/icon-256.png" alt="" width="30" height="30" loading="lazy" decoding="async">
-          <span>Showtime</span>
-        </div>
+        <img class="footer-logo" src="assets/logo-white.png" alt="Showtime" width="680" height="333" loading="lazy" decoding="async">
         <p>Equestrian event management,<br>built for South Africa.</p>
       </div>
       <div>
@@ -1006,11 +1417,22 @@
 </footer>
 
 <script>
-  // Mobile navigation drawer
+  // Floating pill dock scroll state + mobile navigation drawer
   (function () {
-    var nav = document.querySelector('nav');
+    var nav = document.querySelector('.site-nav');
+    var dock = document.getElementById('nav-dock');
     var toggle = document.getElementById('nav-toggle');
     var panel = document.getElementById('mobile-nav');
+
+    function updateDockScroll() {
+      var scrolled = window.scrollY > 48;
+      if (nav) nav.classList.toggle('is-scrolled', scrolled);
+      if (dock) dock.classList.toggle('scrolled', scrolled);
+      if (panel) panel.classList.toggle('scrolled', scrolled);
+    }
+    updateDockScroll();
+    window.addEventListener('scroll', updateDockScroll, { passive: true });
+
     if (!nav || !toggle || !panel) return;
 
     function isOpen() {

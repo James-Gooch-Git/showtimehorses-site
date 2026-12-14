@@ -64,7 +64,7 @@ The App is currently free to use and does not process payment card transactions.
 <h2>3. Push Notifications and Watching With an Event Code</h2>
 
 <p><strong>Account Push Notifications</strong><br>
-If you enable push notifications on your device, Show Time registers your device's push notification token (<code>expo_push_token</code>) and binds it to your account so we can deliver event, entry, riding-order, and show-office alerts. Push notifications are routed through Expo, Apple Push Notification service (APNs), and Google Firebase Cloud Messaging (FCM). You can opt out at any time in your device notification settings or in your Show Time profile settings.</p>
+If you enable push notifications on your device, Show Time registers your device's push notification token (<code>expo_push_token</code>) and binds it to your account so we can deliver event, entry, riding-order, and show-office alerts. Push notifications are routed through Expo, Apple Push Notification service (APNs), and Google Firebase Cloud Messaging (FCM). You can opt out of push notifications at any time in your device notification settings, and manage quiet hours or per-event notification preferences in Show Time.</p>
 
 <p><strong>Watching With an Event Code: Follows and Alerts</strong><br>
 If you watch with an event code and choose to follow riders, we keep a random session identifier, the riders you follow, and, if you turn on alerts, your device's push notification token. We use them only to send you timing, riding-order, and result-correction alerts for the riders you follow at that event. We do not ask for your name or contact details. Alert text carries rider and class names and estimated times, never account details. These guest follow and alert records are deleted when you unfollow or turn alerts off, when you leave the event, when the organiser withdraws the event code, or when your access expires (no later than 24 hours after the event ends).</p>
@@ -86,7 +86,7 @@ If you watch with an event code and choose to follow riders, we keep a random se
 We use technical and organisational safeguards to protect personal information against unauthorised access, alteration, disclosure, or loss, including encryption in transit, role-based access controls, and encryption at rest for sensitive fields such as optional medical information.</p>
 
 <p><strong>Account Deletion</strong><br>
-You can delete your account at any time directly inside the App via <strong>Profile -&gt; Delete Account</strong> (which calls our account erasure endpoint) or by emailing <a href="mailto:info@showtimeza.com">info@showtimeza.com</a>. When you delete your account, we immediately revoke active sessions and delete or redact your account credentials, profile details, emergency contact and medical information, registered push notification tokens, email entries on organisation default staff lists, and show-office message replies and previews.</p>
+You can delete your account at any time directly inside the App via <strong>Profile -&gt; Password &amp; Account Settings -&gt; Delete My Account</strong> (which calls our account erasure endpoint) or by emailing <a href="mailto:info@showtimeza.com">info@showtimeza.com</a>. When you delete your account, we immediately revoke active sessions and delete or redact your account credentials, profile details, emergency contact and medical information, registered push notification tokens, email entries on organisation default staff lists, and show-office message replies and previews.</p>
 
 <p><strong>Signed Waivers and Indemnities</strong><br>
 If you sign an event waiver or indemnity in Show Time, we keep the signer's name and role, the waiver version that was signed, the time of signing, and any drawn signature. This is the event organiser's record of the indemnity. We keep it even if you later delete your account, because it may be needed to establish, exercise, or defend a legal claim (POPIA section 14). Once the entry itself is erased, the organiser's show-office screens no longer show it.</p>
@@ -95,7 +95,7 @@ If you sign an event waiver or indemnity in Show Time, we keep the signer's name
 Guest event-code follow and push-alert records are deleted automatically no later than 24 hours after the event ends. Public competition schedules, riding orders, and results (including publicly imported SASJ records) are retained as competition history unless a rider, parent, or legal guardian requests redaction or takedown. Consent records and audit logs needed to demonstrate legal compliance are retained only as long as required by law.</p>
 
 <h2>6. Children and Riders Under 18</h2>
-<p>Show Time includes junior and pony classes and supports rider profiles for riders under 18 only with parent or legal guardian involvement. Storing profile details, submitting competition entries, storing medical information, or signing event waivers and indemnities for a rider under 18 (or a rider without a date of birth on record) requires parent or legal guardian consent. Under-18 self profiles cannot self-sign event waivers or indemnities.</p>
+<p>Show Time includes junior and pony classes and supports rider profiles for riders under 18 only with parent or legal guardian involvement. Storing profile details, submitting competition entries, storing medical information, or signing event waivers and indemnities for a rider under 18 (or another rider without a date of birth on record) requires parent or legal guardian consent. Under-18 self profiles cannot self-sign event waivers or indemnities.</p>
 <p>Where public SASJ junior or pony competition listings include a minor's name, a parent or legal guardian can request immediate redaction and suppression from future imports by emailing <a href="mailto:info@showtimeza.com">info@showtimeza.com</a>.</p>
 
 <h2>7. Your Rights</h2>
@@ -103,7 +103,7 @@ Guest event-code follow and push-alert records are deleted automatically no late
 <ul>
   <li>Access the personal information we hold about you</li>
   <li>Request correction of inaccurate or incomplete personal information</li>
-  <li>Request export or deletion of your personal information (including directly via Profile -&gt; Delete Account)</li>
+  <li>Request export or deletion of your personal information (including directly via Profile -&gt; Password &amp; Account Settings -&gt; Delete My Account)</li>
   <li>Withdraw consent at any time for optional processing (such as marketing updates, optional medical details, or push notifications)</li>
   <li>Object to processing or request removal/redaction of a rider's name from imported public competition listings</li>
   <li>Lodge a complaint with a supervisory authority, including the UK Information Commissioner's Office (ICO) or the Information Regulator (South Africa)</li>
